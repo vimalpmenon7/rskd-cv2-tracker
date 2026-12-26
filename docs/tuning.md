@@ -23,3 +23,13 @@ ranked by mean IDF1 over the two sequences, with HOTA as the tie-breaker. Full g
 **Limits of this method.** Differences between the top settings are around 0.1 IDF1, too small to call
 one of them truly better on two sequences. `max_lost_seconds=3.0` and `low_score=0.05` are at the edge
 of what was tried; 0.05 is also the lowest score in the FRCNN files.
+
+## Which detector for the app
+
+I compared the two smallest YOLOX models on the tuning videos: every 8th frame, score at least 0.5, IoU at least 0.5, and only
+labelled people who are at least 30% visible. This is a rough check, not an official metric.
+
+| Model | People found, 02 | Boxes that matched a person, 02 | People found, 05 | Boxes that matched a person, 05 | Time per frame |
+|---|---|---|---|---|---|
+| YOLOX-nano | 30.6% | 74.3% | 76.4% | 81.2% | 11 ms |
+| YOLOX-tiny | 32.2% | 86.4% | 81.2% | 81.0% | 27 ms |
