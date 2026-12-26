@@ -1,0 +1,8 @@
+numpy==2.5.5
+scipy==1.18.1
+opencv-python-headless==5.1.0.95
+onnxruntime==1.32.0
+fastapi==0.168.5
+uvicorn==0.58.0
+python-multipart==0.0.37
+imageio-ffmpeg==0.6.0
