@@ -34,10 +34,11 @@ def load_tracks(seq: Sequence) -> np.ndarray:
     return rows
 
 
-def find_switches(gt: np.ndarray, tracks: np.ndarray, length: int) -> list[dict]:
+def find_switches(gt: np.ndarray, tracks: np.ndarray, length: int) -> tuple[list[dict], list[tuple[int, bool]]]:
+    """Return (switches, gaps). A gap is (frames without a match, whether the ID was the same after it)."""
     last: dict[int, tuple[int, int]] = {}  # GT person -> (track ID, frame) of the last match
     previous: dict[int, int] = {}          # the same, but only for the frame just before
-    switches = []
+    switches, gaps = [], []
     for frame in range(1, length + 1):
         g, t = gt[gt[:, 0] == frame], tracks[tracks[:, 0] == frame]
         current = {}
@@ -50,6 +51,8 @@ def find_switches(gt: np.ndarray, tracks: np.ndarray, length: int) -> list[dict]
                 if value[r, c] > 0:
                     current[int(g[r, 1])] = int(t[c, 1])
         for person, track in current.items():
+            if person in last and frame - last[person][1] > 1:
+                gaps.append((frame - last[person][1] - 1, last[person][0] == track))
             if person in last and last[person][0] != track:
                 visibility = gt[(gt[:, 1] == person) & (gt[:, 0] > last[person][1]) & (gt[:, 0] <= frame), 6]
                 switches.append({"person": person, "old": last[person][0], "new": track, "before": last[person][1],
@@ -57,7 +60,7 @@ def find_switches(gt: np.ndarray, tracks: np.ndarray, length: int) -> list[dict]
                                  "new_seen_before": bool(np.any((tracks[:, 1] == track) & (tracks[:, 0] < frame)))})
             last[person] = (track, frame)
         previous = current
-    return switches
+    return switches, gaps
 
 
 def read_frame(seq: Sequence, number: int) -> np.ndarray:
@@ -83,6 +86,8 @@ def panel(seq: Sequence, gt, tracks, switch: dict, frame: int, window, title: st
         a = (int((box[0] - x0) * sx * zoom), int((box[1] - y0) * sy * zoom))
         b = (int((box[2] - x0) * sx * zoom), int((box[3] - y0) * sy * zoom))
         cv2.rectangle(crop, a, b, colour, thickness)
+        if not (0 <= a[0] < crop.shape[1] and 0 <= a[1] < crop.shape[0]):
+            return  # corner is outside the crop, so a label here would point at nothing
         y = min(b[1] - 6, crop.shape[0] - 6) if below else max(a[1] - 6, 16)
         cv2.putText(crop, label, (max(a[0], 2), y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 0, 0), 4, cv2.LINE_AA)
         cv2.putText(crop, label, (max(a[0], 2), y), cv2.FONT_HERSHEY_SIMPLEX, 0.6, colour, 2, cv2.LINE_AA)
@@ -132,7 +137,7 @@ def main() -> None:
         if args.draw and seq.name != args.draw[0]:
             continue
         gt, tracks = load_ground_truth(seq), load_tracks(seq)
-        switches = find_switches(gt, tracks, seq.length)
+        switches, gaps = find_switches(gt, tracks, seq.length)
         if args.draw:
             wanted = [s for s in switches if s["after"] == int(args.draw[1]) and s["person"] == int(args.draw[2])]
             if not wanted:
@@ -146,6 +151,11 @@ def main() -> None:
             kind = "took an existing ID" if s["new_seen_before"] else "got a new ID"
             print(f"  person {s['person']:3d}: ID {s['old']} -> {s['new']}, frames {s['before']} -> {s['after']}, "
                   f"lowest visibility {s['min_visibility']:.2f}, {kind}")
+        print("  Same ID after a gap, by gap length:")
+        for low, high in ((0, 0.5), (0.5, 1), (1, 2), (2, 3), (3, 1e9)):
+            kept = [same for frames, same in gaps if low <= frames / seq.fps < high]
+            label = f"{low:g} to {high:g} s" if high < 1e9 else f"over {low:g} s"
+            print(f"    {label:12s} {sum(kept)} of {len(kept)}")
 
 
 if __name__ == "__main__":

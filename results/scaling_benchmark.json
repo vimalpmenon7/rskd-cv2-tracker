@@ -1,37 +1,37 @@
 {
   "20": {
-    "predict": 0.212,
-    "iou": 0.046,
-    "gate": 0.276,
-    "hungarian": 0.005,
-    "whole_update": 1.125
+    "predict": 0.301,
+    "iou": 0.076,
+    "gate": 0.367,
+    "hungarian": 0.009,
+    "whole_update": 1.641
   },
   "50": {
-    "predict": 0.546,
-    "iou": 0.142,
-    "gate": 0.749,
+    "predict": 0.548,
+    "iou": 0.144,
+    "gate": 0.741,
     "hungarian": 0.018,
-    "whole_update": 2.817
+    "whole_update": 2.803
   },
   "100": {
-    "predict": 1.095,
-    "iou": 0.5,
-    "gate": 1.803,
+    "predict": 1.145,
+    "iou": 0.515,
+    "gate": 1.807,
     "hungarian": 0.06,
-    "whole_update": 6.206
+    "whole_update": 6.394
   },
   "200": {
-    "predict": 2.172,
-    "iou": 2.079,
-    "gate": 4.502,
-    "hungarian": 0.212,
-    "whole_update": 14.538
+    "predict": 2.196,
+    "iou": 1.98,
+    "gate": 4.527,
+    "hungarian": 0.208,
+    "whole_update": 14.689
   },
   "500": {
-    "predict": 4.409,
-    "iou": 11.859,
-    "gate": 14.752,
-    "hungarian": 1.247,
-    "whole_update": 43.405
+    "predict": 5.634,
+    "iou": 14.191,
+    "gate": 19.207,
+    "hungarian": 1.48,
+    "whole_update": 55.709
   }
 }
