@@ -2,9 +2,10 @@
 
     python scripts/prepare_mot17.py
 
-Alignment check: the left and right sides of a ground-truth box should lie on a person's
-outline, where the picture has strong edges. That is measured for frame offsets from -3 to +3,
-and the best offset should be 0.
+Alignment check: the app's own person detector runs on every 10th video frame. Its boxes are
+compared with the ground truth of frames -3 to +3 around it. If the video and the labels are
+aligned, the overlap is best at offset 0. This needs the detector model (python -m
+detector.model_loader), and the detector only checks the data here, it is not scored.
 """
 
 import sys
@@ -14,24 +15,23 @@ import cv2
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from detector.model_loader import ensure_model
+from detector.person_detector import PersonDetector
 from evaluation.mot17 import load_detections, load_ground_truth, load_split
+from tracker.association import iou_matrix
 
 OFFSETS = range(-3, 4)
 
 
-def box_edge_strength(gray: np.ndarray, boxes: np.ndarray) -> float:
-    """Mean gradient across the left and right sides of the boxes. High when boxes fit people."""
-    gx = np.abs(cv2.Sobel(gray, cv2.CV_32F, 1, 0))
-    values = []
-    for x1, y1, x2, y2 in boxes.astype(int):
-        y1, y2 = max(y1, 0), min(y2, gray.shape[0])
-        for x in (x1, x2):
-            if 2 <= x < gray.shape[1] - 2 and y2 - y1 > 10:
-                values.append(gx[y1:y2, x - 1:x + 2].mean())
-    return float(np.mean(values)) if values else 0.0
+def overlap(found: np.ndarray, truth: np.ndarray) -> list[float]:
+    """For each confidently detected person, the IoU with the best-fitting ground-truth box."""
+    if len(found) == 0 or len(truth) == 0:
+        return []
+    best = iou_matrix(found, truth).max(axis=1)
+    return list(best[best > 0.5])
 
 
-def check(seq) -> None:
+def check(seq, detector) -> None:
     detections, gt = load_detections(seq), load_ground_truth(seq)
     scores = np.concatenate([s for _, s in detections.values()])
     print(f"\n{seq.full_name} ({seq.camera} camera): {seq.width}x{seq.height}, {seq.fps:g} FPS, {seq.length} frames")
@@ -53,21 +53,23 @@ def check(seq) -> None:
             break
         frames += 1
         if frames % 10 == 0:
-            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+            boxes, scores = detector(image)
             for o in OFFSETS:
-                boxes = gt[(gt[:, 0] == frames + o) & (gt[:, 6] > 0.5)][:, 2:6] * scale
-                if len(boxes):
-                    totals[o].append(box_edge_strength(gray, boxes))
+                truth = gt[gt[:, 0] == frames + o][:, 2:6] * scale
+                totals[o] += overlap(boxes[scores > 0.7], truth)
     if frames == 0:
         sys.exit(f"ERROR: {seq.video} cannot be decoded. Delete it and download it again.")
-    strength = {o: np.mean(v) for o, v in totals.items()}
-    best = max(strength, key=strength.get)
+    fit = {o: np.mean(v) if v else 0.0 for o, v in totals.items()}
+    best = max(fit, key=fit.get)
     print(f"  video: {width}x{height}, {frames} frames, box scale {scale[0]:.3f} x {scale[1]:.3f}")
-    print("  edge strength by frame offset: " + ", ".join(f"{o:+d}: {v:.2f}" for o, v in strength.items()))
-    print(f"  best alignment offset: {best:+d}" + ("" if best == 0 and frames == seq.length else "  <-- CHECK THIS"))
+    print("  mean IoU by frame offset: " + ", ".join(f"{o:+d}: {v:.3f}" for o, v in fit.items()))
+    # Slow walkers overlap almost as well one frame off, so only a clear lead counts as a shift.
+    aligned = fit[best] - fit[0] < 0.01 and frames == seq.length
+    print("  aligned: yes" if aligned else f"  aligned: NO, best offset {best:+d}, {frames} video frames")
 
 
 if __name__ == "__main__":
+    person_detector = PersonDetector(ensure_model())
     for part in ("tuning", "test"):
         for sequence in load_split(part):
-            check(sequence)
+            check(sequence, person_detector)
