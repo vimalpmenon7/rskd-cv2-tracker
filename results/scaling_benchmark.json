@@ -1,0 +1,37 @@
+{
+  "20": {
+    "predict": 0.212,
+    "iou": 0.046,
+    "gate": 0.276,
+    "hungarian": 0.005,
+    "whole_update": 1.125
+  },
+  "50": {
+    "predict": 0.546,
+    "iou": 0.142,
+    "gate": 0.749,
+    "hungarian": 0.018,
+    "whole_update": 2.817
+  },
+  "100": {
+    "predict": 1.095,
+    "iou": 0.5,
+    "gate": 1.803,
+    "hungarian": 0.06,
+    "whole_update": 6.206
+  },
+  "200": {
+    "predict": 2.172,
+    "iou": 2.079,
+    "gate": 4.502,
+    "hungarian": 0.212,
+    "whole_update": 14.538
+  },
+  "500": {
+    "predict": 4.409,
+    "iou": 11.859,
+    "gate": 14.752,
+    "hungarian": 1.247,
+    "whole_update": 43.405
+  }
+}
