@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Keep the ID</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Keep the ID</h1>
+    <p>Upload a clip of people walking. You get it back with a box and a lasting ID on each person, even when the camera moves.</p>
+  </header>
+
+  <main>
+    <section aria-label="Upload">
+      <form id="form">
+        <label id="drop" for="file">
+          <strong id="file-name">Choose a video or drop it here</strong>
+          <span>MP4, WebM, AVI, MOV or MKV. Up to 20 seconds and 200 MB.</span>
+          <input id="file" type="file" accept=".mp4,.webm,.avi,.mov,.mkv">
+        </label>
+        <div class="actions">
+          <button id="submit" type="submit" disabled>Track video</button>
+          <span>or try a sample:
+            <button type="button" class="link" data-sample="still_camera.mp4">still camera</button>,
+            <button type="button" class="link" data-sample="moving_camera.mp4">moving camera</button>
+          </span>
+        </div>
+      </form>
+      <p id="error" role="alert" hidden></p>
+      <div id="working" hidden>
+        <progress id="bar" max="100" value="0" aria-label="Progress"></progress>
+        <p id="message" role="status"></p>
+      </div>
+    </section>
+
+    <section id="result" aria-label="Result" hidden>
+      <div class="player">
+        <video id="video" controls muted playsinline></video>
+        <p><span id="facts"></span> <a id="download">Download video</a></p>
+      </div>
+      <div class="table">
+        <h2 id="count"></h2>
+        <p id="hint">Select an ID to jump to the moment it first appears.</p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Track ID</th><th>First seen</th><th>Last seen</th><th>Frames visible</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="health">Checking the service…</footer>
+  <script src="app.js"></script>
+</body>
+</html>
