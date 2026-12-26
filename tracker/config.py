@@ -26,3 +26,8 @@ class TrackerConfig:
 BASELINE = TrackerConfig()
 # The only difference from the baseline is the second pass.
 IMPROVED = replace(BASELINE, second_pass=True)
+
+# Used for uploaded videos. The detector there is YOLOX-tiny, whose scores are spread
+# differently from the MOT17 FRCNN scores, so the score limits are set separately. These are
+# common defaults checked by eye. They were not tuned against ground truth.
+APP = replace(IMPROVED, high_score=0.5, new_track_score=0.6, low_score=0.1)
