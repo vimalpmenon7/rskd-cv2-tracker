@@ -1,0 +1,11 @@
+{
+  "detector_suffix": "FRCNN",
+  "tuning": [
+    {"sequence": "MOT17-02", "camera": "still"},
+    {"sequence": "MOT17-05", "camera": "moving"}
+  ],
+  "test": [
+    {"sequence": "MOT17-04", "camera": "still"},
+    {"sequence": "MOT17-11", "camera": "moving"}
+  ]
+}

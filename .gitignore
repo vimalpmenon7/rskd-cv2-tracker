@@ -1,0 +1,11 @@
+# datasets, weights and run outputs are fetched or generated, never committed
+data/
+models/*.onnx
+runs/
+*.log
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.DS_Store
