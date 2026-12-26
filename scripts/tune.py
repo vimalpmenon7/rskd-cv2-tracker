@@ -1,7 +1,8 @@
 """Grid search on the TUNING sequences only. The test sequences are never loaded here.
 
-    python scripts/tune.py baseline      # step 1: tune the baseline
-    python scripts/tune.py improvement   # step 2: baseline values frozen, tune only the second pass
+    python scripts/tune.py baseline      # step 1: coarse search for the baseline
+    python scripts/tune.py refine        # step 2: finer search around the best coarse values
+    python scripts/tune.py improvement   # step 3: baseline values frozen, tune only the second pass
 
 Settings are ranked by mean IDF1 over the two sequences, because IDF1 measures how long a
 target keeps one correct ID. HOTA breaks ties. The chosen values are then written by hand
@@ -33,6 +34,14 @@ GRIDS = {
         "confirm_hits": [2, 3],
         "max_lost_seconds": [0.5, 1.0, 2.0],
     },
+    # Step 1 preferred the largest min_iou and max_lost_seconds it was offered, so step 2 looks
+    # further that way. The gate made no difference there and keeps its 95% default.
+    "refine": {
+        "high_score": [0.6, 0.7, 0.8],
+        "min_iou": [0.25, 0.3, 0.4, 0.5],
+        "confirm_hits": [1, 2],
+        "max_lost_seconds": [1.5, 2.0, 3.0],
+    },
     "improvement": {
         "low_score": [0.05, 0.1, 0.2, 0.3],
         "second_min_iou": [0.2, 0.3, 0.5, 0.7],
@@ -43,9 +52,9 @@ GRIDS = {
 def evaluate(job: tuple[str, dict]) -> dict:
     step, values = job
     values = dict(values)
-    if step == "baseline":
+    if step != "improvement":
         values["new_track_score"] = values["high_score"]
-    config = replace(BASELINE if step == "baseline" else IMPROVED, **values)
+    config = replace(IMPROVED if step == "improvement" else BASELINE, **values)
     sequences = load_split("tuning")
     with tempfile.TemporaryDirectory() as folder:
         for seq in sequences:
