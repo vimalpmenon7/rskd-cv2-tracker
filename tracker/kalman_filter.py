@@ -3,13 +3,16 @@
 State:        [cx, cy, a, h, vcx, vcy, va, vh]   a = width / height
 Measurement:  [cx, cy, a, h]
 
-Velocities are in pixels per frame. Noise grows with box height, because a person close to
-the camera moves more pixels per frame than one far away. The state layout and the two
+Time is counted in ticks of 1/30 s, not in frames, so the same noise settings suit a 10 FPS
+and a 30 FPS video: a longer gap between frames gives a proportionally larger uncertainty.
+Velocities are in pixels per tick. Noise grows with box height, because a person close to the
+camera moves more pixels than one far away. The state layout and the two
 noise weights follow the DeepSORT paper (Wojke et al., 2017).
 """
 
 import numpy as np
 
+TICKS_PER_SECOND = 30.0
 POSITION_WEIGHT = 1.0 / 20
 VELOCITY_WEIGHT = 1.0 / 160
 
@@ -26,7 +29,7 @@ def initiate(measurement: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def predict(mean: np.ndarray, cov: np.ndarray, dt: float = 1.0) -> tuple[np.ndarray, np.ndarray]:
-    """Move the state `dt` frames ahead and grow its uncertainty."""
+    """Move the state `dt` ticks ahead and grow its uncertainty."""
     F = np.eye(8)
     F[:4, 4:] = dt * np.eye(4)  # position += velocity * dt
     h = mean[3]

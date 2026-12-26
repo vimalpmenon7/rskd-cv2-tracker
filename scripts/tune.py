@@ -29,6 +29,7 @@ GRIDS = {
     "baseline": {
         "high_score": [0.3, 0.5, 0.7, 0.9],
         "min_iou": [0.1, 0.2, 0.3],
+        "gate": [9.4877, 13.2767, 1e9],  # chi-square 95%, 99%, and no gate
         "confirm_hits": [2, 3],
         "max_lost_seconds": [0.5, 1.0, 2.0],
     },

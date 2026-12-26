@@ -34,7 +34,7 @@ class Track:
         self.mean, self.cov = kf.initiate(to_measurement(box))
         self.score = score
         self.hits = 1               # matches in a row, used only while tentative
-        self.frames_lost = 0.0      # frames since the last match
+        self.seconds_lost = 0.0     # time since the last match
         self.confirm_hits = confirm_hits
         self.state = State.CONFIRMED if confirm_hits <= 1 else State.TENTATIVE
 
@@ -45,27 +45,27 @@ class Track:
         w = a * h
         return np.array([cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2])
 
-    def predict(self, dt: float = 1.0) -> None:
+    def predict(self, elapsed: float) -> None:
         if self.state is State.LOST:
             # With no detections to correct it, a small shape velocity would keep growing
             # or shrinking the box, so a hidden target keeps its last shape.
             self.mean[6:8] = 0.0
-        self.mean, self.cov = kf.predict(self.mean, self.cov, dt)
+        self.mean, self.cov = kf.predict(self.mean, self.cov, elapsed * kf.TICKS_PER_SECOND)
         self.mean[2:4] = np.maximum(self.mean[2:4], [0.05, 1.0])  # a box must stay a box
 
     def mark_matched(self, box: np.ndarray, score: float) -> None:
         self.mean, self.cov = kf.update(self.mean, self.cov, to_measurement(box))
         self.score = score
         self.hits += 1
-        self.frames_lost = 0.0
+        self.seconds_lost = 0.0
         if self.state is State.LOST:
             self.state = State.CONFIRMED  # same object, same ID
         elif self.state is State.TENTATIVE and self.hits >= self.confirm_hits:
             self.state = State.CONFIRMED
 
-    def mark_missed(self, max_lost_frames: float, dt: float = 1.0) -> None:
-        self.frames_lost += dt
-        if self.state is State.TENTATIVE or self.frames_lost > max_lost_frames:
+    def mark_missed(self, max_lost_seconds: float, elapsed: float) -> None:
+        self.seconds_lost += elapsed
+        if self.state is State.TENTATIVE or self.seconds_lost > max_lost_seconds + 1e-6:
             self.state = State.DELETED
         else:
             self.state = State.LOST

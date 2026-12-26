@@ -19,17 +19,18 @@ class TrackOutput:
 class Tracker:
     def __init__(self, config: TrackerConfig = BASELINE, fps: float = 30.0):
         self.config = config
-        self.max_lost_frames = config.max_lost_seconds * fps
+        self.frame_time = 1.0 / fps
         self.tracks: list[Track] = []
         self._next_id = 1
 
-    def update(self, boxes: np.ndarray, scores: np.ndarray, dt: float = 1.0) -> list[TrackOutput]:
+    def update(self, boxes: np.ndarray, scores: np.ndarray, elapsed: float | None = None) -> list[TrackOutput]:
         """Process one frame.
 
         boxes: N x 4 array of [x1, y1, x2, y2]; scores: N values in [0, 1].
-        dt: frames since the previous call (1 for a normal video).
+        elapsed: seconds since the previous call. Left out, it is one frame at the video's FPS.
         """
         cfg = self.config
+        elapsed = self.frame_time if elapsed is None else elapsed
         boxes = np.asarray(boxes, dtype=float).reshape(-1, 4)
         scores = np.asarray(scores, dtype=float).reshape(-1)
         valid = (boxes[:, 2] > boxes[:, 0]) & (boxes[:, 3] > boxes[:, 1])
@@ -39,7 +40,7 @@ class Tracker:
         strong_boxes, strong_scores = boxes[strong], scores[strong]
 
         for track in self.tracks:
-            track.predict(dt)
+            track.predict(elapsed)
 
         # Pass 1: established targets choose first, so a brand-new track (possibly a false
         # alarm) cannot take a detection away from a target that already has an ID.
@@ -63,7 +64,7 @@ class Tracker:
         missed_tentative, free = self._match(tentative, left_boxes, left_scores, cfg.min_iou)
 
         for track in missed + missed_tentative:
-            track.mark_missed(self.max_lost_frames, dt)
+            track.mark_missed(cfg.max_lost_seconds, elapsed)
 
         for i in free:
             if left_scores[i] >= cfg.new_track_score:

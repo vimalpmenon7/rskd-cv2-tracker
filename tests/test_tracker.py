@@ -83,6 +83,27 @@ def test_two_second_occlusion_gets_a_new_id_with_a_one_second_limit():
     assert out[0].id != 1
 
 
+def test_frame_rate_does_not_change_the_result():
+    """The same walk filmed at 10 and at 30 FPS keeps one ID through a half-second gap."""
+    for fps in (10, 30):
+        t = Tracker(CFG, fps=fps)
+        for i in range(2 * fps):
+            step(t, [person(90.0 * i / fps)])
+        for _ in range(fps // 2):
+            step(t, [])
+        assert [o.id for o in step(t, [person(90.0 * 2.5)])] == [1]
+
+
+def test_uneven_frame_times_are_used():
+    # Five regular frames first: until the speed is known, a 0.5 s jump cannot be bridged.
+    t = Tracker(CFG)
+    now = 0.0
+    for gap in [0.1] * 5 + [0.5, 0.07, 0.3, 0.1, 0.5, 0.2] * 3:  # 2 to 15 FPS
+        now += gap
+        out = t.update(np.array([person(60.0 * now)]), np.array([0.9]), elapsed=gap)
+    assert [o.id for o in out] == [1]
+
+
 def test_expiry_happens_exactly_after_the_limit():
     t = Tracker(CFG, fps=30)
     walk(t, 10)
@@ -108,7 +129,7 @@ def test_two_detections_one_track_keeps_the_closer_one():
 
 def test_impossible_pairs_are_never_matched():
     track = Track(1, np.array(person(0)), 0.9, 1)
-    track.predict()
+    track.predict(1 / 30)
     boxes = np.array([person(500)])
     assert cost_matrix([track], boxes, 0.2, 9.4877)[0, 0] == FORBIDDEN
     assert associate([track], boxes, 0.2, 9.4877) == ([], [0], [0])
@@ -117,9 +138,9 @@ def test_impossible_pairs_are_never_matched():
 def test_mahalanobis_gate_blocks_an_overlapping_but_implausible_box():
     track = Track(1, np.array(person(0)), 0.9, 1)
     for _ in range(20):
-        track.predict()
+        track.predict(1 / 30)
         track.mark_matched(np.array(person(0)), 0.9)
-    track.predict()
+    track.predict(1 / 30)
     half_height = np.array([person(0, h=50)])  # IoU 0.5, but people do not shrink in one frame
     assert iou_matrix(track.box[None], half_height)[0, 0] > 0.4
     assert associate([track], half_height, 0.2, 9.4877)[0] == []
