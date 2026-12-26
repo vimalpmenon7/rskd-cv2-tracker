@@ -1,0 +1,90 @@
+{
+  "machine": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+    "logical_cores": 4,
+    "memory": "15.7 GB",
+    "os": "Linux-6.18.44-fc-v5705-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "numpy": "2.5.5"
+  },
+  "versions": {
+    "Baseline": {
+      "config": {
+        "high_score": 0.6,
+        "new_track_score": 0.6,
+        "min_iou": 0.4,
+        "gate": 9.4877,
+        "confirm_hits": 2,
+        "max_lost_seconds": 3.0,
+        "second_pass": false,
+        "low_score": 0.05,
+        "second_min_iou": 0.5
+      },
+      "sequences": {
+        "MOT17-02": {
+          "HOTA": 34.83015363057723,
+          "IDF1": 42.14596423392943,
+          "MOTA": 32.108067380657666,
+          "IDSW": 61,
+          "AssA": 42.0261256906616,
+          "DetA": 28.951526312348904,
+          "FP": 110,
+          "FN": 12444,
+          "Frag": 103,
+          "tracker_ms_per_frame": 1.157
+        },
+        "MOT17-05": {
+          "HOTA": 42.77405946527995,
+          "IDF1": 55.337732919254655,
+          "MOTA": 47.05797310972965,
+          "IDSW": 52,
+          "AssA": 46.269433534817836,
+          "DetA": 39.6039593645034,
+          "FP": 40,
+          "FN": 3570,
+          "Frag": 84,
+          "tracker_ms_per_frame": 0.49
+        }
+      }
+    },
+    "With improvement": {
+      "config": {
+        "high_score": 0.6,
+        "new_track_score": 0.6,
+        "min_iou": 0.4,
+        "gate": 9.4877,
+        "confirm_hits": 2,
+        "max_lost_seconds": 3.0,
+        "second_pass": true,
+        "low_score": 0.05,
+        "second_min_iou": 0.5
+      },
+      "sequences": {
+        "MOT17-02": {
+          "HOTA": 35.087811302513984,
+          "IDF1": 42.361971774677166,
+          "MOTA": 32.549378397287555,
+          "IDSW": 64,
+          "AssA": 41.840711871125265,
+          "DetA": 29.525779680361318,
+          "FP": 160,
+          "FN": 12309,
+          "Frag": 95,
+          "tracker_ms_per_frame": 1.69
+        },
+        "MOT17-05": {
+          "HOTA": 44.08281581760118,
+          "IDF1": 57.16207128446536,
+          "MOTA": 47.96877258927281,
+          "IDSW": 54,
+          "AssA": 47.9865234823592,
+          "DetA": 40.55713264927895,
+          "FP": 60,
+          "FN": 3485,
+          "Frag": 76,
+          "tracker_ms_per_frame": 0.547
+        }
+      }
+    }
+  }
+}

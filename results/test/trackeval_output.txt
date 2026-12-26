@@ -1,0 +1,53 @@
+
+Evaluating 1 tracker(s) on 2 sequence(s) for 1 class(es) on MotChallenge2DBox dataset using the following metrics: HOTA, CLEAR, Identity, Count
+
+
+Evaluating baseline
+
+
+HOTA: baseline-pedestrian          HOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+MOT17-04-FRCNN                     54.606    48.296    61.852    49.264    91.536    63.221    92.814    90.573    55.188    59.752    89.466    53.458    
+MOT17-11-FRCNN                     52.083    51.888    52.331    53.384    91.206    54.006    90.381    91.047    52.854    57.244    89.626    51.306    
+COMBINED                           54.199    48.893    60.176    49.946    91.477    61.595    92.415    90.658    54.815    59.343    89.495    53.109    
+
+CLEAR: baseline-pedestrian         MOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+MOT17-04-FRCNN                     53.679    89.522    53.744    53.782    99.93     18.072    49.398    32.53     48.044    25577     21980     18        31        15        41        27        100       
+MOT17-11-FRCNN                     56.327    90.218    56.92     57.726    98.624    21.333    42.667    36        50.68     5447      3989      76        56        16        32        27        63        
+COMBINED                           54.117    89.644    54.27     54.435    99.698    19.62     46.203    34.177    48.48     31024     25969     94        87        31        73        54        163       
+
+Identity: baseline-pedestrian      IDF1      IDR       IDP       IDTP      IDFN      IDFP      
+MOT17-04-FRCNN                     64.564    49.656    92.264    23615     23942     1980      
+MOT17-11-FRCNN                     59.362    47.054    80.391    4440      4996      1083      
+COMBINED                           63.681    49.225    90.157    28055     28938     3063      
+
+Count: baseline-pedestrian         Dets      GT_Dets   IDs       GT_IDs    
+MOT17-04-FRCNN                     25595     47557     88        83        
+MOT17-11-FRCNN                     5523      9436      91        75        
+COMBINED                           31118     56993     179       158       
+
+
+Evaluating 1 tracker(s) on 2 sequence(s) for 1 class(es) on MotChallenge2DBox dataset using the following metrics: HOTA, CLEAR, Identity, Count
+
+
+Evaluating with_improvement
+
+
+HOTA: with_improvement-pedestrian  HOTA      DetA      AssA      DetRe     DetPr     AssRe     AssPr     LocA      OWTA      HOTA(0)   LocA(0)   HOTALocA(0)
+MOT17-04-FRCNN                     53.807    48.628    59.665    49.644    91.374    60.833    93.167    90.477    54.409    58.912    89.315    52.617    
+MOT17-11-FRCNN                     51.835    52.596    51.133    54.339    90.527    53.941    86.317    90.808    52.711    57.637    89.106    51.358    
+COMBINED                           53.488    49.289    58.149    50.421    91.222    59.606    91.972    90.537    54.137    58.702    89.278    52.408    
+
+CLEAR: with_improvement-pedestrian MOTA      MOTP      MODA      CLR_Re    CLR_Pr    MTR       PTR       MLR       sMOTA     CLR_TP    CLR_FN    CLR_FP    IDSW      MT        PT        ML        Frag      
+MOT17-04-FRCNN                     54.07     89.386    54.133    54.232    99.818    18.072    49.398    32.53     48.314    25791     21766     47        30        15        41        27        82        
+MOT17-11-FRCNN                     56.74     90.046    57.312    58.669    97.74     21.333    45.333    33.333    50.9      5536      3900      128       54        16        34        25        52        
+COMBINED                           54.512    89.503    54.659    54.966    99.444    19.62     47.468    32.911    48.742    31327     25666     175       84        31        75        52        134       
+
+Identity: with_improvement-pedestrianIDF1      IDR       IDP       IDTP      IDFN      IDFP      
+MOT17-04-FRCNN                     63.386    48.912    90.026    23261     24296     2577      
+MOT17-11-FRCNN                     58.755    47.011    78.319    4436      5000      1228      
+COMBINED                           62.596    48.597    87.921    27697     29296     3805      
+
+Count: with_improvement-pedestrian Dets      GT_Dets   IDs       GT_IDs    
+MOT17-04-FRCNN                     25838     47557     90        83        
+MOT17-11-FRCNN                     5664      9436      87        75        
+COMBINED                           31502     56993     177       158       
